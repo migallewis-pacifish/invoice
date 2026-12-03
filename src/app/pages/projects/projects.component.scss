@@ -11,7 +11,7 @@
 .project-metrics strong { display: block; color: var(--primary); font-size: 22px; }
 .card { padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 10px 26px rgba(7,31,77,.045); }
 .create-project-card { display: grid; gap: 18px; }
-.create-project-card form { display: grid; grid-template-columns: 1.1fr 1.2fr 1.5fr .8fr auto; gap: 12px; align-items: end; }
+.create-project-card form { display: grid; grid-template-columns: 1.2fr 1.5fr .8fr auto; gap: 12px; align-items: end; }
 label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 800; }
 input, select { min-width: 0; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: white; }
 .primary { min-height: 42px; }
@@ -22,9 +22,7 @@ input, select { min-width: 0; padding: 11px; border: 1px solid var(--border); bo
 .status-filters button.active { background: var(--primary); color: white; }
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .project-card { display: grid; gap: 18px; border-top: 4px solid var(--primary); }
-.project-title small { display: block; margin-bottom: 4px; color: var(--muted); }
 .project-card > p { min-height: 40px; margin: 0; color: var(--muted); line-height: 1.5; }
 .project-actions { padding-top: 14px; border-top: 1px solid var(--border); }
-.project-actions a { color: var(--primary); font-size: 12px; font-weight: 800; text-decoration: none; }
 @media (max-width: 1024px) { :host ::ng-deep .projects-page { margin-left: 0; padding-top: 112px; } .create-project-card form { grid-template-columns: 1fr 1fr; } .project-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 720px) { :host ::ng-deep .projects-page { padding-inline: 16px; } .projects-hero { align-items: stretch; flex-direction: column; } .project-metrics { width: 100%; } .project-metrics span { flex: 1; min-width: 0; } .create-project-card form, .project-grid { grid-template-columns: 1fr; } .section-heading { align-items: stretch; flex-direction: column; } }

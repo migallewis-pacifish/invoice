@@ -13,6 +13,7 @@
     "test:tags": "ng test --watch=false --browsers=ChromeHeadlessCI --karma-config=karma.conf.cjs --include=src/app/models/finance-tag.model.spec.ts --include=src/app/services/tag-options.service.spec.ts --include=src/app/utils/finance-tag-filter.spec.ts --include=src/app/components/finance-tag-picker/finance-tag-picker.component.spec.ts --include=src/app/components/bank-statement-importer/bank-statement-importer.component.spec.ts --include=src/app/components/statement-data-tag-editor/statement-data-tag-editor.component.spec.ts --include=src/app/components/expense-tag-editor/expense-tag-editor.component.spec.ts --include=src/app/components/invoice-tag-editor/invoice-tag-editor.component.spec.ts --include=src/app/pages/landing/landing.component.spec.ts --code-coverage=false",
     "migrate:templates": "node scripts/migrate-company-template-paths.mjs",
     "migrate:client-expenses": "node scripts/migrate-client-expenses.mjs",
+    "migrate:projects": "node scripts/migrate-projects-to-company.mjs",
     "migrate:finance-tags": "node scripts/backfill-finance-tags.mjs",
     "test:finance-tag-migration": "node --test scripts/finance-tag-migration.test.mjs",
     "backfill:invoice-summaries": "node scripts/backfill-invoice-summaries.mjs",

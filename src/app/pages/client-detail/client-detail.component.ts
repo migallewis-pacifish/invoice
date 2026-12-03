@@ -121,7 +121,7 @@ export class ClientDetailComponent {
         this.letters.set(list);
       });
 
-      this.projectService.list(companyId, clientId).subscribe(list => {
+      this.projectService.list(companyId).subscribe(list => {
         this.projects.set(list);
       });
     });

@@ -111,9 +111,10 @@ service cloud.firestore {
             && financeTagsAreValid();
         }
 
-        match /projects/{projectId} {
-          allow read, write: if isCompanyMember(companyId);
-        }
+      }
+
+      match /projects/{projectId} {
+        allow read, write: if isCompanyMember(companyId);
       }
 
       match /expenses/{expenseId} {

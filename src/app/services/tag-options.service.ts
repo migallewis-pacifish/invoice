@@ -78,7 +78,7 @@ export class TagOptionsService {
         catchError(() => of([] as Client[]))
       )
     ]).pipe(
-      switchMap(([companyId, company, clients]) => this.loadProjects(companyId, clients).pipe(
+      switchMap(([companyId, company, clients]) => this.loadProjects(companyId).pipe(
         map(projects => this.buildGroups(
           companyId && company
             ? [createFinanceTag('company', company.name || company.companyName || 'Current company', companyId)]
@@ -109,12 +109,9 @@ export class TagOptionsService {
     );
   }
 
-  private loadProjects(companyId: string | null, clients: Client[]): Observable<Project[]> {
-    if (!companyId || clients.length === 0) return of([]);
-
-    return combineLatest(clients.map(client =>
-      this.projectService.list(companyId, client.id).pipe(catchError(() => of([] as Project[])))
-    )).pipe(map(projectGroups => projectGroups.flat()));
+  private loadProjects(companyId: string | null): Observable<Project[]> {
+    if (!companyId) return of([]);
+    return this.projectService.list(companyId).pipe(catchError(() => of([] as Project[])));
   }
 
   private companyCustomTags(company: any | null): FinanceTag[] {
@@ -137,12 +134,10 @@ export class TagOptionsService {
       client.id,
       client.companyName && client.companyName !== client.displayName ? client.displayName : undefined
     ));
-    const clientNames = new Map(clients.map(client => [client.id, client.companyName || client.displayName]));
     const projectTags = projects.map(project => createFinanceTag(
       'project',
       project.name,
-      project.id,
-      clientNames.get(project.clientId) || 'Unknown client'
+      project.id
     ));
     const allTags = deduplicateFinanceTags([
       ...companyTags,

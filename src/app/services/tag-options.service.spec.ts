@@ -22,10 +22,10 @@ describe('TagOptionsService', () => {
       ])
     };
     projectService = jasmine.createSpyObj<ProjectService>('ProjectService', ['list']);
-    projectService.list.and.callFake((_companyId, clientId) => of(clientId === 'client-1'
-      ? [{ id: 'project-1', clientId, name: 'Website Redesign', status: 'active' as const }]
-      : [{ id: 'project-2', clientId, name: 'Annual Report', status: 'active' as const }]
-    ));
+    projectService.list.and.returnValue(of([
+      { id: 'project-1', name: 'Website Redesign', status: 'active' as const },
+      { id: 'project-2', name: 'Annual Report', status: 'active' as const }
+    ]));
 
     TestBed.configureTestingModule({
       providers: [
@@ -50,12 +50,12 @@ describe('TagOptionsService', () => {
     ]);
     expect(groups.find(group => group.type === 'project')?.options).toContain(jasmine.objectContaining({
       key: 'project:project-1',
-      label: 'Website Redesign',
-      contextLabel: 'Acme Ltd'
+      label: 'Website Redesign'
     }));
     expect(groups.find(group => group.type === 'vat')?.options.length).toBe(4);
     expect(groups.find(group => group.type === 'custom')?.options[0].key).toBe('custom:audit-2026');
-    expect(projectService.list).toHaveBeenCalledTimes(2);
+    expect(projectService.list).toHaveBeenCalledWith('company-1');
+    expect(projectService.list.calls.allArgs().every(args => args.length === 1)).toBeTrue();
   });
 
   it('resolves stored keys using current names and provides a fallback for missing options', async () => {

@@ -11,6 +11,17 @@ Firebase Functions deploy through the **Deploy Firebase Functions** GitHub Actio
 
 Hosting remains separate and deploys immediately from **Actions → Deploy Firebase Hosting → Run workflow**.
 
+### Project storage migration
+
+Projects are company-level reusable options stored under `companies/{companyId}/projects`; they are not owned by a client. Before deploying this change to a database with existing projects, preserve their IDs and existing `project:*` tags by running:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json npm run migrate:projects -- --project invoice-simple-336 --dry-run
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json npm run migrate:projects -- --project invoice-simple-336
+```
+
+After verifying the migrated projects, the same command can be run with `--remove-legacy` to delete the old client-level documents.
+
 ### SendGrid deployment and operations
 
 Outbound mail has two deliberately separate modes:

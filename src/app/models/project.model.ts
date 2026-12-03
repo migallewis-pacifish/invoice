@@ -2,7 +2,6 @@ export type ProjectStatus = 'active' | 'completed' | 'archived';
 
 export interface Project {
   id: string;
-  clientId: string;
   name: string;
   description?: string;
   status: ProjectStatus;
