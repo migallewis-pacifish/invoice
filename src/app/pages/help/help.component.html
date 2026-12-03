@@ -1,0 +1,34 @@
+<app-workspace-shell shellClass="help-page" [showSearch]="false">
+  <header class="help-hero">
+    <p class="eyebrow">Help centre</p>
+    <h1>Organise your work with Projects and Tags</h1>
+    <p>Projects provide a consistent business grouping, while tags add flexible detail. Used together, they make records easier to find, compare, and report on.</p>
+  </header>
+
+  <nav class="help-nav" aria-label="Help topics"><a href="#tags">Tags</a><a href="#projects">Projects</a><a href="#together">Using them together</a></nav>
+
+  <section id="tags" class="guide-card">
+    <header><span class="guide-icon" aria-hidden="true">🏷️</span><div><p class="eyebrow">Flexible labels</p><h2>Tags</h2></div></header>
+    <div class="guide-grid">
+      <article><h3>Why use tags?</h3><p>Tags let you describe records in ways that do not belong in a fixed form field. They are useful for filtering the dashboard, grouping financial records, tracking review status, and adding business-specific context.</p></article>
+      <article><h3>Good tag examples</h3><ul><li><strong>Retainer</strong> for recurring client work</li><li><strong>Audit 2027</strong> for a reporting period</li><li><strong>Needs review</strong> for records requiring attention</li><li><strong>VAT claimable</strong> for tax treatment</li></ul></article>
+    </div>
+    <div class="steps"><h3>How to use tags</h3><ol><li>Open <a routerLink="/custom-tags">Business Library → Tags</a> to create reusable custom tags.</li><li>Open an invoice, Business Spending record, or imported bank-statement row.</li><li>Select <strong>Add tag</strong>, search for the tag, and select it.</li><li>Use the dashboard tag filter to view totals and activity for matching records.</li></ol></div>
+    <aside><strong>Tip:</strong> Keep tags short and consistent. Create one reusable tag instead of variations such as “Urgent”, “urgent”, and “High priority”.</aside>
+  </section>
+
+  <section id="projects" class="guide-card">
+    <header><span class="guide-icon project" aria-hidden="true">📁</span><div><p class="eyebrow">Company-wide grouping</p><h2>Projects</h2></div></header>
+    <div class="guide-grid">
+      <article><h3>Why use projects?</h3><p>A project connects income and spending that belong to the same piece of work. This helps you understand what was invoiced, what was spent, and the resulting project position without tying the project to only one client.</p></article>
+      <article><h3>Good project examples</h3><ul><li>Website redesign</li><li>Office relocation</li><li>Annual conference</li><li>Product launch</li></ul></article>
+    </div>
+    <div class="steps"><h3>How to use projects</h3><ol><li>Open <a routerLink="/projects">Business Library → Projects</a>.</li><li>Create the project with a clear name, optional description, and Active status.</li><li>Select the project when recording an invoice or Business Spending item, or choose it from the Tags control.</li><li>Filter the dashboard by that project to compare related income and spending.</li><li>Mark it Completed or Archived when the work ends; historical records keep the project assignment.</li></ol></div>
+    <aside><strong>Tip:</strong> Use a project for a defined body of work with a beginning and end. Use a custom tag for reusable attributes such as department, priority, or reporting period.</aside>
+  </section>
+
+  <section id="together" class="comparison-card">
+    <div><p class="eyebrow">Example workflow</p><h2>Using Projects and Tags together</h2><p>For an expense related to a website redesign, assign the <strong>Website redesign</strong> project, then add tags such as <strong>Software</strong>, <strong>VAT claimable</strong>, and <strong>Needs review</strong>. The project answers “which body of work?”, while the tags answer “what kind of record is this?”</p></div>
+    <a class="primary" routerLink="/projects">Open Business Library</a>
+  </section>
+</app-workspace-shell>

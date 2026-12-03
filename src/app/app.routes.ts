@@ -15,6 +15,7 @@ import { SettingsPageComponent } from './pages/settings/settings-page.component'
 import { ProjectsComponent } from './pages/projects/projects.component';
 import { CustomTagsComponent } from './pages/custom-tags/custom-tags.component';
 import { SuppliersComponent } from './pages/suppliers/suppliers.component';
+import { HelpComponent } from './pages/help/help.component';
 
 const companyRoutes = [authGuard, companyGuard];
 
@@ -36,6 +37,7 @@ export const routes: Routes = [
   { path: 'company-expenses', component: FinanceComponent, canActivate: companyRoutes },
   { path: 'bank-statements', component: PlaceholderPageComponent, canActivate: companyRoutes, data: { sectionName: 'Bank Statement Uploads' } },
   { path: 'settings', component: SettingsPageComponent, canActivate: companyRoutes },
+  { path: 'help', component: HelpComponent, canActivate: companyRoutes },
   {
     path: 'company/:companyId/client/:clientId',
     component: ClientDetailComponent,

@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { User } from '@angular/fire/auth';
 import { AppUser } from '../../models/invoice.model';
 import { CompanyContextService } from '../../services/company-context.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-workspace-topbar',
@@ -20,6 +21,7 @@ export class WorkspaceTopbarComponent {
 
   private readonly companyContext = inject(CompanyContextService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   protected readonly signedInUserName = signal('Workspace User');
   protected readonly signedInUserRole = signal('Team Member');
@@ -33,6 +35,10 @@ export class WorkspaceTopbarComponent {
     this.companyContext.currentProfile$()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(profile => this.signedInUserRole.set(this.roleLabel(profile?.role)));
+  }
+
+  openHelp(): void {
+    this.router.navigate(['/help']);
   }
 
   private setSignedInUser(user: User | null): void {
