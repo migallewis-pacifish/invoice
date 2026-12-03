@@ -11,9 +11,9 @@
         </app-card-header>
     </div>
 
-    <!-- Add Expense -->
+    <!-- Record spending -->
     <div class="card mb-24">
-        <h3 class="card-title">Add Expense</h3>
+        <h3 class="card-title">Record Spending</h3>
 
         <form [formGroup]="form" (ngSubmit)="addExpense()">
             <div class="form-grid">
@@ -82,7 +82,7 @@
 
                 <div class="actions full">
                     <button type="submit" class="primary">
-                        Add Expense
+                        Record Spending
                     </button>
                 </div>
             </div>
@@ -94,14 +94,14 @@
         <div class="list-header">
             <div>
                 <span class="list-eyebrow">Monthly ledger</span>
-                <h3>Expenses for {{ selectedMonth() }}</h3>
+                <h3>Spending for {{ selectedMonth() }}</h3>
             </div>
             <div class="total">
                 <span>Total</span><strong>{{ formatCurrency(monthlyTotal()) }}</strong>
             </div>
         </div>
 
-        <app-empty-state *ngIf="visibleExpenses().length === 0" message="No expenses match this month and the selected tags."></app-empty-state>
+        <app-empty-state *ngIf="visibleExpenses().length === 0" message="No spending records match this month and the selected tags."></app-empty-state>
 
         <div class="expense-table-wrap" *ngIf="visibleExpenses().length > 0">
             <table class="expense-table">

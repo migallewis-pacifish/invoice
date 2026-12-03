@@ -39,8 +39,8 @@ export class ExpensesComponent {
   companyId = input<string>('');
   clientId = input<string | null>(null);
   showClientPicker = input(true);
-  title = input('Expenses');
-  subtitle = input('Capture and manage business expenses per month');
+  title = input('Business Spending');
+  subtitle = input('Record and manage purchases and business costs by month');
   projects = input<Project[]>([]);
   projectId = input<string | null>(null);
   filterTagKeys = input<readonly FinanceTagKey[]>([]);

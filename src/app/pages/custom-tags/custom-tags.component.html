@@ -1,6 +1,6 @@
 <app-workspace-shell shellClass="custom-tags-page" [showSearch]="false" *ngIf="!loading(); else loadingTpl">
   <app-customisation-tabs />
-  <header class="page-header"><p class="eyebrow">Customisation</p><h1>Custom Tags</h1><p>Create reusable workspace tags for grouping invoices, expenses, and statement records.</p></header>
+  <header class="page-header"><p class="eyebrow">Business Library</p><h1>Tags</h1><p>Create reusable workspace tags for grouping invoices, business spending, and statement records.</p></header>
   <section class="card create-tag-card">
     <div><h2>Add a custom tag</h2><p>Use a short, recognisable label such as Retainer, Audit 2026, or Priority.</p></div>
     <form [formGroup]="form" (ngSubmit)="addTag()"><label>Tag label<input formControlName="label" placeholder="e.g. Audit 2026"></label><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Add tag' }}</button></form>

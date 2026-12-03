@@ -6,11 +6,11 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="customisation-tabs" aria-label="Customisation sections">
+    <nav class="customisation-tabs" aria-label="Business Library sections">
       <a routerLink="/templates" routerLinkActive="active">Templates</a>
       <a routerLink="/projects" routerLinkActive="active">Projects</a>
       <a routerLink="/suppliers" routerLinkActive="active">Suppliers</a>
-      <a routerLink="/custom-tags" routerLinkActive="active">Custom Tags</a>
+      <a routerLink="/custom-tags" routerLinkActive="active">Tags</a>
     </nav>
   `,
   styles: [`

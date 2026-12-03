@@ -1,7 +1,7 @@
 <app-workspace-shell shellClass="projects-page" [showSearch]="false" *ngIf="!loading(); else loadingTpl">
   <app-customisation-tabs />
   <header class="projects-hero">
-    <div><p class="eyebrow">Workspace</p><h1>Projects</h1><p>Manage reusable company projects. Apply them like tags to invoices, expenses, and finance records.</p></div>
+    <div><p class="eyebrow">Business Library</p><h1>Projects</h1><p>Manage reusable company projects. Apply them like tags to invoices, business spending, and finance records.</p></div>
     <div class="project-metrics"><span><strong>{{ projects().length }}</strong>Total</span><span><strong>{{ activeCount() }}</strong>Active</span><span><strong>{{ completedCount() }}</strong>Completed</span></div>
   </header>
 

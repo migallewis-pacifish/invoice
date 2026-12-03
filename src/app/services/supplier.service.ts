@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { collectionData, Firestore } from '@angular/fire/firestore';
-import { addDoc, collection, deleteDoc, doc, orderBy, query, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, orderBy, query, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Observable } from 'rxjs';
 import { CreateSupplier, Supplier } from '../models/supplier.model';
 import { ActivityService } from './activity.service';
@@ -19,10 +19,17 @@ export class SupplierService {
     const path = `companies/${companyId}/suppliers`;
     return this.activity.track(companyId, 'create', path, `Created supplier ${supplier.name}.`, () =>
       addDoc(collection(this.db, path), {
-        name: supplier.name,
+        ...supplier,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       })
+    );
+  }
+
+  update(companyId: string, supplierId: string, supplier: CreateSupplier): Promise<unknown> {
+    const path = `companies/${companyId}/suppliers/${supplierId}`;
+    return this.activity.track(companyId, 'update', path, `Updated supplier ${supplier.name}.`, () =>
+      updateDoc(doc(this.db, path), { ...supplier, updatedAt: serverTimestamp() })
     );
   }
 

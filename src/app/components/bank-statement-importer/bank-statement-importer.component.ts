@@ -30,7 +30,7 @@ export class BankStatementImporterComponent implements OnDestroy {
   filterTagKeys = input<readonly FinanceTagKey[]>([]);
 
   readonly statementTypes: ReadonlyArray<{ value: StatementDataType; label: string }> = [
-    { value: 'expense', label: 'Expense' },
+    { value: 'expense', label: 'Business spending' },
     { value: 'paid_invoice', label: 'Paid invoice' },
     { value: 'income', label: 'Other income' },
     { value: 'bank_fee', label: 'Bank fee' },

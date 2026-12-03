@@ -3,7 +3,7 @@
     <div>
       <p class="eyebrow">Finance</p>
       <h1>Finance workspace</h1>
-      <p class="muted">Capture expenses and process bank statements. Financial analytics and tag filtering are available on the dashboard.</p>
+      <p class="muted">Record business spending and process bank statements. Financial analytics and tag filtering are available on the dashboard.</p>
     </div>
   </section>
 
@@ -13,7 +13,7 @@
       [class.active]="activeWorkspace() === 'expenses'"
       [attr.aria-current]="activeWorkspace() === 'expenses' ? 'page' : null"
       (click)="activeWorkspace.set('expenses')">
-      Expenses
+      Business Spending
     </button>
     <button
       type="button"
@@ -29,8 +29,8 @@
     *ngIf="companyId() && activeWorkspace() === 'expenses'"
     [companyId]="companyId()"
     [showClientPicker]="false"
-    title="Company-level Expenses"
-    subtitle="Capture expenses saved directly to the company, separate from client expenses."
+    title="Business Spending"
+    subtitle="Record purchases and business costs saved directly to your company."
   />
 
   <app-bank-statement-importer

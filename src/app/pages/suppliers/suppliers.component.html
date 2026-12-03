@@ -1,10 +1,36 @@
 <app-workspace-shell shellClass="suppliers-page" [showSearch]="false" *ngIf="!loading(); else loadingTpl">
   <app-customisation-tabs />
-  <header class="page-header"><p class="eyebrow">Customisation</p><h1>Suppliers</h1><p>Create reusable supplier options for company expenses.</p></header>
-  <section class="card create-supplier-card">
-    <div><h2>Add a supplier</h2><p>Use the supplier or vendor name you want shown on expenses.</p></div>
-    <form [formGroup]="form" (ngSubmit)="addSupplier()"><label>Supplier name<input formControlName="name" placeholder="e.g. Takealot"></label><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Add supplier' }}</button></form>
+  <header class="page-header"><p class="eyebrow">Business Library</p><h1>Suppliers</h1><p>Keep reusable supplier, contact, payment, address, and banking details for business spending.</p></header>
+
+  <section class="card supplier-form-card">
+    <div class="form-heading"><div><p class="eyebrow">{{ editingId() ? 'Edit supplier' : 'New supplier' }}</p><h2>{{ editingId() ? 'Update supplier details' : 'Add a supplier' }}</h2></div><p>Store business payment information only. Never save banking passwords, PINs, or one-time codes.</p></div>
+    <form [formGroup]="form" (ngSubmit)="saveSupplier()">
+      <fieldset><legend>Business details</legend><div class="form-grid">
+        <label>Display name *<input formControlName="name" placeholder="e.g. Takealot"></label><label>Legal name<input formControlName="legalName" placeholder="Registered business name"></label>
+        <label>Registration number<input formControlName="registrationNumber"></label><label>VAT / tax number<input formControlName="taxNumber"></label>
+        <label>Payment terms (days)<input type="number" min="0" formControlName="paymentTermsDays"></label><label>Website<input type="url" formControlName="website" placeholder="https://example.com"></label>
+      </div></fieldset>
+      <fieldset><legend>Primary contact</legend><div class="form-grid three"><label>Contact name<input formControlName="contactName"></label><label>Email<input type="email" formControlName="email"></label><label>Phone<input type="tel" formControlName="phone"></label></div></fieldset>
+      <fieldset formGroupName="address"><legend>Address</legend><div class="form-grid three">
+        <label>Address line 1<input formControlName="line1"></label><label>Address line 2<input formControlName="line2"></label><label>City<input formControlName="city"></label>
+        <label>Province / state<input formControlName="province"></label><label>Postal code<input formControlName="postalCode"></label><label>Country<input formControlName="country"></label>
+      </div></fieldset>
+      <fieldset formGroupName="banking"><legend>Banking details</legend><div class="form-grid">
+        <label>Bank name<input formControlName="bankName"></label><label>Account holder<input formControlName="accountName"></label><label>Account number<input formControlName="accountNumber" autocomplete="off"></label>
+        <label>Branch code<input formControlName="branchCode"></label><label>Account type<select formControlName="accountType"><option value="">Select account type</option><option value="Cheque">Cheque</option><option value="Current">Current</option><option value="Savings">Savings</option><option value="Transmission">Transmission</option></select></label>
+      </div></fieldset>
+      <label class="notes-field">Internal notes<textarea rows="3" formControlName="notes" placeholder="Ordering references, payment instructions, or other useful context"></textarea></label>
+      <div class="form-actions"><button *ngIf="editingId()" class="secondary" type="button" [disabled]="saving()" (click)="cancelEdit()">Cancel</button><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : (editingId() ? 'Update supplier' : 'Add supplier') }}</button></div>
+    </form>
   </section>
-  <section class="suppliers-section"><div><p class="eyebrow">Supplier library</p><h2>Available suppliers</h2></div><app-empty-state *ngIf="sortedSuppliers().length === 0" message="No suppliers have been created yet."></app-empty-state><div class="supplier-grid" *ngIf="sortedSuppliers().length"><article class="supplier-card" *ngFor="let supplier of sortedSuppliers()"><span>{{ supplier.name }}</span><button type="button" [disabled]="saving()" (click)="removeSupplier(supplier)">Remove</button></article></div></section>
+
+  <section class="suppliers-section"><div><p class="eyebrow">Supplier library</p><h2>Available suppliers</h2></div>
+    <app-empty-state *ngIf="sortedSuppliers().length === 0" message="No suppliers have been created yet."></app-empty-state>
+    <div class="supplier-grid" *ngIf="sortedSuppliers().length"><article class="supplier-card" *ngFor="let supplier of sortedSuppliers()">
+      <header><div><h3>{{ supplier.name }}</h3><small *ngIf="supplier.legalName">{{ supplier.legalName }}</small></div><span>{{ supplier.paymentTermsDays ?? 0 }} day terms</span></header>
+      <dl><div *ngIf="supplier.contactName || supplier.email || supplier.phone"><dt>Contact</dt><dd>{{ supplier.contactName || '—' }}<small>{{ supplier.email || supplier.phone }}</small></dd></div><div *ngIf="formattedAddress(supplier)"><dt>Address</dt><dd>{{ formattedAddress(supplier) }}</dd></div><div *ngIf="supplier.taxNumber"><dt>VAT / tax</dt><dd>{{ supplier.taxNumber }}</dd></div><div *ngIf="supplier.banking?.bankName || supplier.banking?.accountNumber"><dt>Banking</dt><dd>{{ supplier.banking?.bankName || 'Bank' }} · {{ maskedAccountNumber(supplier) }}</dd></div></dl>
+      <p class="supplier-notes" *ngIf="supplier.notes">{{ supplier.notes }}</p><footer><button class="secondary small" type="button" [disabled]="saving()" (click)="editSupplier(supplier)">Edit</button><button class="danger small" type="button" [disabled]="saving()" (click)="removeSupplier(supplier)">Remove</button></footer>
+    </article></div>
+  </section>
 </app-workspace-shell>
 <ng-template #loadingTpl><app-loading-state message="Loading suppliers..."></app-loading-state></ng-template>
