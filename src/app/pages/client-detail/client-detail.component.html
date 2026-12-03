@@ -69,6 +69,14 @@
           </dl>
         </article>
 
+        <article class="card summary-card client-financial-card">
+          <div class="card-heading compact-heading"><h2 class="section-title">Client Invoice Overview</h2><a class="secondary pill-button" routerLink="/projects">{{ projects().length }} projects</a></div>
+          <dl class="summary-list">
+            <div><dt>Invoiced</dt><dd>{{ clientInvoicedTotal() | currency:currency():'symbol' }}</dd></div>
+            <div><dt>Outstanding</dt><dd>{{ outstandingBalance() | currency:currency():'symbol' }}</dd></div>
+          </dl>
+        </article>
+
         <article class="card table-card recent-invoices-card">
           <div class="card-heading">
             <h2 class="section-title">Recent Invoices</h2>
@@ -77,7 +85,7 @@
               <button class="secondary pill-button" type="button" (click)="addInvoice()"><span class="app-icon" aria-hidden="true">＋</span> New Invoice</button>
             </div>
           </div>
-          <app-invoice-table [invoices]="invoices()" [currency]="currency()" [limit]="4" [compact]="true" [showPaid]="false" [statusFor]="invoiceStatusFor" [canRemind]="invoiceCanRemind" [reminderText]="invoiceReminderText" (viewed)="viewInvoice($event)" (emailed)="sendDocumentEmail('invoice', $event)" (reminded)="sendInvoiceReminder($event)"></app-invoice-table>
+          <app-invoice-table [invoices]="invoices()" [clientId]="clientId() || ''" [currency]="currency()" [limit]="4" [compact]="true" [showPaid]="false" [statusFor]="invoiceStatusFor" [canRemind]="invoiceCanRemind" [reminderText]="invoiceReminderText" (viewed)="viewInvoice($event)" (emailed)="sendDocumentEmail('invoice', $event)" (reminded)="sendInvoiceReminder($event)"></app-invoice-table>
           <app-empty-state *ngIf="invoices().length === 0" message="No invoices yet for this client."></app-empty-state>
         </article>
 
@@ -156,19 +164,8 @@
       <section *ngSwitchCase="'invoices'" class="card table-card full-table-card">
         <div class="table-toolbar"><div><h2 class="section-title">Invoices</h2><p>Search, filter, and manage invoice records for this client.</p></div><div class="card-actions"><button class="secondary pill-button" type="button" (click)="copyLastInvoice()" [disabled]="!lastInvoice()">Copy Last Invoice</button><button class="primary" type="button" (click)="addInvoice()">New Invoice</button></div></div>
         <div class="workspace-controls"><input type="🔎" placeholder="Search invoices..."><button class="secondary" type="button">Filters</button><button class="secondary" type="button">Sort</button></div>
-        <app-invoice-table [invoices]="invoices()" [currency]="currency()" [statusFor]="invoiceStatusFor" [canRemind]="invoiceCanRemind" [reminderText]="invoiceReminderText" (viewed)="viewInvoice($event)" (updated)="updateInvoiceTracking($event)" (emailed)="sendDocumentEmail('invoice', $event)" (reminded)="sendInvoiceReminder($event)"></app-invoice-table>
+        <app-invoice-table [invoices]="invoices()" [clientId]="clientId() || ''" [currency]="currency()" [statusFor]="invoiceStatusFor" [canRemind]="invoiceCanRemind" [reminderText]="invoiceReminderText" (viewed)="viewInvoice($event)" (updated)="updateInvoiceTracking($event)" (emailed)="sendDocumentEmail('invoice', $event)" (reminded)="sendInvoiceReminder($event)"></app-invoice-table>
         <app-empty-state *ngIf="invoices().length === 0" message="No invoices yet for this client."></app-empty-state><div class="pagination">Page 1 of 1</div>
-      </section>
-
-      <section *ngSwitchCase="'expenses'" class="full-table-card">
-        <app-expenses
-          *ngIf="companyId() && clientId()"
-          [companyId]="companyId()!"
-          [clientId]="clientId()!"
-          [showClientPicker]="false"
-          title="Client Expenses"
-          subtitle="Create and manage Firestore-backed expenses for this client."
-        />
       </section>
 
       <section *ngSwitchCase="'letters'" class="card table-card full-table-card">

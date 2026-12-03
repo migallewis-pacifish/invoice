@@ -50,12 +50,28 @@
                 <!-- Optional client link -->
                 <div class="form-group" *ngIf="showClientPicker()">
                     <label class="label">Client (optional)</label>
-                    <select class="form-control" formControlName="clientId">
+                    <select class="form-control" formControlName="clientId" (change)="syncStructuredTags()">
                         <option [ngValue]="null">Business-wide</option>
                         <option *ngFor="let c of clients | async" [ngValue]="c.id">
                             {{ c.displayName }}
                         </option>
                     </select>
+                </div>
+
+                <div class="form-group" *ngIf="projects().length">
+                    <label class="label">Project (optional)</label>
+                    <select class="form-control" formControlName="projectId" (change)="syncStructuredTags()">
+                        <option [ngValue]="null">No project</option>
+                        <option *ngFor="let project of projects()" [ngValue]="project.id">{{ project.name }}</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <app-finance-tag-picker
+                        label="Tags"
+                        [value]="selectedTags()"
+                        (valueChange)="selectedTags.set($event)"
+                    />
                 </div>
 
                 <div class="form-group full">
@@ -81,9 +97,9 @@
             </div>
         </div>
 
-        <app-empty-state *ngIf="expenses().length === 0" message="No expenses recorded for this month."></app-empty-state>
+        <app-empty-state *ngIf="visibleExpenses().length === 0" message="No expenses match this month and the selected tags."></app-empty-state>
 
-        <div class="table-wrap" *ngIf="expenses().length > 0">
+        <div class="table-wrap" *ngIf="visibleExpenses().length > 0">
             <table class="table">
                 <thead>
                     <tr>
@@ -92,13 +108,15 @@
                         <th>Category</th>
                         <th>Supplier</th>
                         <th>Client</th>
+                        <th>Project</th>
                         <th class="right">Amount</th>
+                        <th>Tags</th>
                         <th></th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    <tr *ngFor="let e of expenses()">
+                    <tr *ngFor="let e of visibleExpenses()">
                         <td>{{ e.date }}</td>
                         <td>
                             <div class="strong">{{ e.description }}</div>
@@ -114,8 +132,12 @@
                                 <span class="muted">Business-wide</span>
                             </ng-template>
                         </td>
+                        <td>{{ projectName(e.projectId) }}</td>
                         <td class="right strong">
                             {{ formatCurrency(e.amount) }}
+                        </td>
+                        <td>
+                            <app-expense-tag-editor [companyId]="companyId()" [expense]="e" />
                         </td>
                         <td>
                             <button type="button" class="secondary small-btn" (click)="deleteExpense(e)">
@@ -127,10 +149,11 @@
 
                 <tfoot>
                     <tr>
-                        <td colspan="5" class="right strong">Total</td>
+                        <td colspan="6" class="right strong">Total</td>
                         <td class="right strong">
                             {{ formatCurrency(monthlyTotal()) }}
                         </td>
+                        <td></td>
                         <td></td>
                     </tr>
                 </tfoot>

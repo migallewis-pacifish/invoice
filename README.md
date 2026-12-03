@@ -5,11 +5,11 @@
 Firebase Functions deploy through the **Deploy Firebase Functions** GitHub Actions workflow.
 
 - On demand: open **Actions → Deploy Firebase Functions → Run workflow** and choose the branch to deploy.
-- Automatic: a push to `main` deploys only when `functions/**`, `firebase.json`, or `.firebaserc` changed.
+- The deployment starts immediately when the workflow is run.
 - Every deployment installs the locked Functions dependencies and runs the renderer tests first.
 - The workflow uses the existing `FIREBASE_SERVICE_ACCOUNT_INVOICE_SIMPLE_336` repository secret and deploys to `invoice-simple-336`.
 
-Hosting workflows remain separate and do not deploy Functions.
+Hosting remains separate and deploys immediately from **Actions → Deploy Firebase Hosting → Run workflow**.
 
 ### SendGrid deployment and operations
 

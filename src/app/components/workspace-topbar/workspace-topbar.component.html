@@ -1,5 +1,5 @@
-<section class="dashboard-topbar" aria-label="Workspace controls">
-  <label class="search-box" aria-label="Search workspace">
+<section class="dashboard-topbar" [class.without-search]="!showSearch" aria-label="Workspace controls">
+  <label *ngIf="showSearch" class="search-box" aria-label="Search workspace">
     <span class="app-icon icon-glyph" aria-hidden="true">🔎</span>
     <input
       *ngIf="searchControl; else uncontrolledSearch"

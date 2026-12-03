@@ -1,37 +1,41 @@
-<app-workspace-shell shellClass="finance-page">
+<app-workspace-shell shellClass="finance-page" [showSearch]="false">
   <section class="hero card">
     <div>
       <p class="eyebrow">Finance</p>
-      <h1>Monthly finance summary</h1>
-      <p class="muted">Review paid client invoices, company and client expenses, VAT, and accountant exports.</p>
-    </div>
-    <div class="actions">
-      <label>Month <input type="month" [ngModel]="selectedMonth()" (ngModelChange)="onMonthChange($event)"></label>
-      <button class="primary" type="button" (click)="exportCsv()">Export CSV</button>
+      <h1>Finance workspace</h1>
+      <p class="muted">Capture expenses and process bank statements. Financial analytics and tag filtering are available on the dashboard.</p>
     </div>
   </section>
 
-  <section class="metrics">
-    <app-metric-card label="Paid invoice totals" [value]="format(profitSummary().invoiceTotal)"></app-metric-card>
-    <app-metric-card label="Total expenses" tone="expenses" [value]="format(profitSummary().expenseTotal)"></app-metric-card>
-    <app-metric-card label="Monthly profit" tone="profit" [value]="format(profitSummary().profit)"></app-metric-card>
-  </section>
-
-  <section class="card vat-card">
-    <h2>VAT report</h2>
-    <div class="vat-grid">
-      <div><span>VAT collected</span><strong>{{ format(vatReport().vatCollected) }}</strong></div>
-      <div><span>VAT paid</span><strong>{{ format(vatReport().vatPaid) }}</strong></div>
-      <div><span>Net VAT</span><strong>{{ format(vatReport().netVat) }}</strong></div>
-    </div>
-  </section>
+  <nav class="finance-tabs" aria-label="Finance workspaces">
+    <button
+      type="button"
+      [class.active]="activeWorkspace() === 'expenses'"
+      [attr.aria-current]="activeWorkspace() === 'expenses' ? 'page' : null"
+      (click)="activeWorkspace.set('expenses')">
+      Expenses
+    </button>
+    <button
+      type="button"
+      [class.active]="activeWorkspace() === 'statements'"
+      [attr.aria-current]="activeWorkspace() === 'statements' ? 'page' : null"
+      (click)="activeWorkspace.set('statements')">
+      Bank statements
+    </button>
+  </nav>
 
   <app-expenses
     class="finance-expenses"
-    *ngIf="companyId()"
+    *ngIf="companyId() && activeWorkspace() === 'expenses'"
     [companyId]="companyId()"
     [showClientPicker]="false"
     title="Company-level Expenses"
     subtitle="Capture expenses saved directly to the company, separate from client expenses."
+  />
+
+  <app-bank-statement-importer
+    class="bank-statement-workspace"
+    *ngIf="activeWorkspace() === 'statements'"
+    [companyId]="companyId()"
   />
 </app-workspace-shell>
