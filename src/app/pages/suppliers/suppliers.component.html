@@ -1,0 +1,10 @@
+<app-workspace-shell shellClass="suppliers-page" [showSearch]="false" *ngIf="!loading(); else loadingTpl">
+  <app-customisation-tabs />
+  <header class="page-header"><p class="eyebrow">Customisation</p><h1>Suppliers</h1><p>Create reusable supplier options for company expenses.</p></header>
+  <section class="card create-supplier-card">
+    <div><h2>Add a supplier</h2><p>Use the supplier or vendor name you want shown on expenses.</p></div>
+    <form [formGroup]="form" (ngSubmit)="addSupplier()"><label>Supplier name<input formControlName="name" placeholder="e.g. Takealot"></label><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Add supplier' }}</button></form>
+  </section>
+  <section class="suppliers-section"><div><p class="eyebrow">Supplier library</p><h2>Available suppliers</h2></div><app-empty-state *ngIf="sortedSuppliers().length === 0" message="No suppliers have been created yet."></app-empty-state><div class="supplier-grid" *ngIf="sortedSuppliers().length"><article class="supplier-card" *ngFor="let supplier of sortedSuppliers()"><span>{{ supplier.name }}</span><button type="button" [disabled]="saving()" (click)="removeSupplier(supplier)">Remove</button></article></div></section>
+</app-workspace-shell>
+<ng-template #loadingTpl><app-loading-state message="Loading suppliers..."></app-loading-state></ng-template>

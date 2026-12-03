@@ -54,6 +54,8 @@ await expectAllowed(write('companies/company-a/clients/client-1', { name: 'Clien
 await expectAllowed(read('companies/company-a/clients/client-1', 'alice'), 'company member reads client');
 await expectAllowed(write('companies/company-a/projects/project-1', { name: 'Website', status: 'active' }, 'alice'), 'company member writes project');
 await expectAllowed(read('companies/company-a/projects/project-1', 'alice'), 'company member reads project');
+await expectAllowed(write('companies/company-a/suppliers/supplier-1', { name: 'Supplier A' }, 'alice'), 'company member writes supplier');
+await expectAllowed(read('companies/company-a/suppliers/supplier-1', 'alice'), 'company member reads supplier');
 
 await expectAllowed(write('users/bob', { uid: 'bob', companyId: 'company-b' }, 'bob'), 'bob creates own profile');
 await expectAllowed(write('companies/company-b', { users: ['bob'], name: 'B' }, 'bob'), 'bob creates own company');
@@ -61,6 +63,7 @@ await expectAllowed(write('companies/company-b', { users: ['bob'], name: 'B' }, 
 await expectDenied(read('companies/company-a/clients/client-1', 'bob'), 'cross-company read is denied');
 await expectDenied(write('companies/company-a/clients/client-2', { name: 'Intruder' }, 'bob'), 'cross-company write is denied');
 await expectDenied(read('companies/company-a/projects/project-1', 'bob'), 'cross-company project read is denied');
+await expectDenied(read('companies/company-a/suppliers/supplier-1', 'bob'), 'cross-company supplier read is denied');
 await expectDenied(read('companies/company-a/clients/client-1'), 'unauthenticated read is denied');
 await expectDenied(write('companies/company-a/clients/client-3', { name: 'Anon' }), 'unauthenticated write is denied');
 

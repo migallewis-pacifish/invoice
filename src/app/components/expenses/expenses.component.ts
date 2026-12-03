@@ -3,8 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ExpensesService } from '../../services/expenses.service';
 import { ClientService } from '../../services/client.service';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, map, switchMap, take } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, combineLatest, of, switchMap, take } from 'rxjs';
 import { CreateExpense, Expense } from '../../models/expense.model';
 import { doc, docData, Firestore } from '@angular/fire/firestore';
 import { CurrencyService } from '../../services/currency.service';
@@ -16,6 +16,8 @@ import { TagOptionsService } from '../../services/tag-options.service';
 import { ExpenseTagEditorComponent } from '../expense-tag-editor/expense-tag-editor.component';
 import { FinanceTagPickerComponent } from '../finance-tag-picker/finance-tag-picker.component';
 import { effectiveFinanceTagKeys, matchesFinanceTags } from '../../utils/finance-tag-filter';
+import { Supplier } from '../../models/supplier.model';
+import { SupplierService } from '../../services/supplier.service';
 
 @Component({
   selector: 'app-expenses',
@@ -31,6 +33,7 @@ export class ExpensesComponent {
   private readonly db = inject(Firestore);
   private readonly currencyService = inject(CurrencyService);
   private readonly tagOptionsService = inject(TagOptionsService);
+  private readonly supplierService = inject(SupplierService);
 
   // Provided by parent
   companyId = input<string>('');
@@ -65,7 +68,7 @@ export class ExpensesComponent {
   }
 
   // Categories used in the dropdown
-  categories = [
+  readonly categories = normalizeExpenseCategories([
     'Fuel / Travel',
     'Software / Subscriptions',
     'Internet / Phone',
@@ -75,7 +78,7 @@ export class ExpensesComponent {
     'Rent',
     'Marketing',
     'Other',
-  ];
+  ]);
 
   // Form matches the HTML
   form = this.fb.nonNullable.group({
@@ -92,21 +95,39 @@ export class ExpensesComponent {
   // Clients dropdown (optional link)
   clients = this.clientsService.clients$();
 
+  suppliers = toSignal(
+    toObservable(this.companyId).pipe(
+      switchMap(companyId => companyId.trim()
+        ? this.supplierService.list(companyId)
+        : of([] as Supplier[]))
+    ),
+    { initialValue: [] as Supplier[] }
+  );
+
   // Expenses list for selected month
-  expenses = toSignal(
-    this.month$.pipe(
-      switchMap(month => {
-        const clientId = this.clientId();
+  private readonly loadedExpenses = toSignal(
+    combineLatest([
+      toObservable(this.companyId),
+      toObservable(this.clientId),
+      this.month$
+    ]).pipe(
+      switchMap(([companyId, clientId, month]) => {
+        if (!companyId.trim()) return of([] as Expense[]);
+
         return clientId
-          ? this.expensesService.listByClientAndMonth(this.companyId(), clientId, month)
-          : this.expensesService.listCompanyLevelByMonth(this.companyId(), month);
-      }),
-      map(expenses => this.projectId()
-        ? expenses.filter(expense => expense.projectId === this.projectId())
-        : expenses)
+          ? this.expensesService.listByClientAndMonth(companyId, clientId, month)
+          : this.expensesService.listCompanyLevelByMonth(companyId, month);
+      })
     ),
     { initialValue: [] as Expense[] }
   );
+
+  expenses = computed(() => {
+    const projectId = this.projectId();
+    return projectId
+      ? this.loadedExpenses().filter(expense => expense.projectId === projectId)
+      : this.loadedExpenses();
+  });
 
   visibleExpenses = computed(() =>
     this.expenses().filter(expense => matchesFinanceTags(expense, this.filterTagKeys()))
@@ -190,11 +211,6 @@ export class ExpensesComponent {
     return this.currencyService.format(value, this.currency());
   }
 
-  projectName(projectId?: string | null): string {
-    if (!projectId) return '—';
-    return this.projects().find(project => project.id === projectId)?.name || 'Unknown project';
-  }
-
   pad2(n: number) {
   return String(n).padStart(2, '0');
   }
@@ -219,4 +235,12 @@ export function buildExpenseTagKeys(
     projectId,
     category
   });
+}
+
+export function normalizeExpenseCategories(categories: readonly unknown[]): string[] {
+  return [...new Set(categories.flatMap(category => {
+    if (typeof category !== 'string') return [];
+    const label = category.trim();
+    return label ? [label] : [];
+  }))];
 }

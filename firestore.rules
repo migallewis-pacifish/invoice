@@ -117,6 +117,10 @@ service cloud.firestore {
         allow read, write: if isCompanyMember(companyId);
       }
 
+      match /suppliers/{supplierId} {
+        allow read, write: if isCompanyMember(companyId);
+      }
+
       match /expenses/{expenseId} {
         allow read, delete: if isCompanyMember(companyId);
         allow create, update: if isCompanyMember(companyId)

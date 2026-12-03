@@ -1,0 +1,19 @@
+:host { display: block; }
+:host ::ng-deep .suppliers-page { min-height: 100svh; margin-left: 260px; padding: 28px 30px 88px; display: grid; gap: 22px; background: var(--bg); }
+:host ::ng-deep .dashboard-topbar { max-width: none; }
+.page-header h1, h2 { margin: 0; color: var(--ink); }
+.page-header p:last-child, .create-supplier-card p { color: var(--muted); }
+.eyebrow { margin: 0 0 6px; color: var(--primary); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.card { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 10px 26px rgba(7,31,77,.045); }
+.create-supplier-card { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.create-supplier-card form { display: flex; align-items: end; gap: 12px; }
+.create-supplier-card label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.create-supplier-card input { min-width: 280px; padding: 11px; border: 1px solid var(--border); border-radius: 10px; }
+.primary { min-height: 42px; }
+.suppliers-section { display: grid; gap: 16px; }
+.supplier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.supplier-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: white; }
+.supplier-card span { color: var(--ink); font-weight: 800; }
+.supplier-card button { border: 0; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; }
+@media (max-width: 1024px) { :host ::ng-deep .suppliers-page { margin-left: 0; padding-top: 112px; } .supplier-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { :host ::ng-deep .suppliers-page { padding-inline: 16px; } .create-supplier-card, .create-supplier-card form { align-items: stretch; flex-direction: column; } .create-supplier-card input { min-width: 0; width: 100%; } .supplier-grid { grid-template-columns: 1fr; } }

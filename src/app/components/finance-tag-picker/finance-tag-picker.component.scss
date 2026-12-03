@@ -1,6 +1,7 @@
 :host { display: block; min-width: 0; }
 .tag-field { position: relative; min-width: 0; }
 .field-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.field-label:empty { display: none; }
 .selected-tags {
   min-height: 48px;
   display: flex;

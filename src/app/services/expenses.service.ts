@@ -47,23 +47,23 @@ export class ExpensesService {
 
     const q = query(
       colRef,
-      where('month', '==', month),
-      orderBy('date', 'desc')
+      where('month', '==', month)
     );
 
-    return collectionData(q, { idField: 'id' }) as Observable<Expense[]>;
+    return (collectionData(q, { idField: 'id' }) as Observable<Expense[]>).pipe(
+      map(expenses => sortByDateDesc(expenses))
+    );
   }
 
   listCompanyLevelByMonth(companyId: string, month: string): Observable<Expense[]> {
     const colRef = this.getCompanyExpensesCollection(companyId);
     const q = query(
       colRef,
-      where('month', '==', month),
-      orderBy('date', 'desc')
+      where('month', '==', month)
     );
 
     return (collectionData(q, { idField: 'id' }) as Observable<Expense[]>).pipe(
-      map(expenses => filterCompanyLevelExpenses(expenses))
+      map(expenses => sortByDateDesc(filterCompanyLevelExpenses(expenses)))
     );
   }
 
@@ -71,21 +71,21 @@ export class ExpensesService {
     const clientColRef = this.getClientExpensesCollection(companyId, clientId);
     const clientQuery = query(
       clientColRef,
-      where('month', '==', month),
-      orderBy('date', 'desc')
+      where('month', '==', month)
     );
     const legacyQuery = query(
       this.getCompanyExpensesCollection(companyId),
-      where('clientId', '==', clientId),
-      where('month', '==', month),
-      orderBy('date', 'desc')
+      where('month', '==', month)
     );
 
     return combineLatest([
       collectionData(clientQuery, { idField: 'id' }) as Observable<Expense[]>,
       collectionData(legacyQuery, { idField: 'id' }) as Observable<Expense[]>
     ]).pipe(
-      map(([clientExpenses, legacyExpenses]) => mergeClientExpenseLists(clientExpenses, legacyExpenses))
+      map(([clientExpenses, companyExpenses]) => mergeClientExpenseLists(
+        clientExpenses,
+        companyExpenses.filter(expense => expense.clientId === clientId)
+      ))
     );
   }
 

@@ -30,16 +30,17 @@
 
                 <div class="form-group">
                     <label class="label">Category</label>
-                    <select class="form-control" formControlName="category">
-                        <option *ngFor="let c of categories" [value]="c">
-                            {{ c }}
-                        </option>
+                    <select class="form-control category-select" formControlName="category">
+                        <option *ngFor="let category of categories" [value]="category" [textContent]="category"></option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label class="label">Supplier (optional)</label>
-                    <input type="text" class="form-control" formControlName="supplier" placeholder="e.g. Takealot" />
+                    <select class="form-control" formControlName="supplier">
+                        <option value="">No supplier</option>
+                        <option *ngFor="let supplier of suppliers()" [value]="supplier.name" [textContent]="supplier.name"></option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -89,42 +90,51 @@
     </div>
 
     <!-- List -->
-    <div class="card">
+    <div class="card expense-list-card">
         <div class="list-header">
-            <h3>Expenses for {{ selectedMonth() }}</h3>
+            <div>
+                <span class="list-eyebrow">Monthly ledger</span>
+                <h3>Expenses for {{ selectedMonth() }}</h3>
+            </div>
             <div class="total">
-                Total: <strong>{{ formatCurrency(monthlyTotal()) }}</strong>
+                <span>Total</span><strong>{{ formatCurrency(monthlyTotal()) }}</strong>
             </div>
         </div>
 
         <app-empty-state *ngIf="visibleExpenses().length === 0" message="No expenses match this month and the selected tags."></app-empty-state>
 
-        <div class="table-wrap" *ngIf="visibleExpenses().length > 0">
-            <table class="table">
+        <div class="expense-table-wrap" *ngIf="visibleExpenses().length > 0">
+            <table class="expense-table">
+                <colgroup>
+                    <col class="date-column">
+                    <col class="description-column">
+                    <col class="supplier-column">
+                    <col class="client-column">
+                    <col class="amount-column">
+                    <col class="tags-column">
+                    <col class="actions-column">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>Date</th>
                         <th>Description</th>
-                        <th>Category</th>
                         <th>Supplier</th>
                         <th>Client</th>
-                        <th>Project</th>
                         <th class="right">Amount</th>
                         <th>Tags</th>
-                        <th></th>
+                        <th class="actions-heading">Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <tr *ngFor="let e of visibleExpenses()">
-                        <td>{{ e.date }}</td>
-                        <td>
+                        <td class="date-cell">{{ e.date | date:'mediumDate' }}</td>
+                        <td class="description-cell">
                             <div class="strong">{{ e.description }}</div>
                             <div class="muted small" *ngIf="e.notes">{{ e.notes }}</div>
                         </td>
-                        <td>{{ e.category }}</td>
-                        <td>{{ e.supplier || '-' }}</td>
-                        <td>
+                        <td>{{ e.supplier || '—' }}</td>
+                        <td class="relationship-cell">
                             <ng-container *ngIf="e.clientId; else overall">
                                 Client-linked
                             </ng-container>
@@ -132,15 +142,14 @@
                                 <span class="muted">Business-wide</span>
                             </ng-template>
                         </td>
-                        <td>{{ projectName(e.projectId) }}</td>
-                        <td class="right strong">
+                        <td class="amount-cell">
                             {{ formatCurrency(e.amount) }}
                         </td>
-                        <td>
-                            <app-expense-tag-editor [companyId]="companyId()" [expense]="e" />
+                        <td class="tags-cell">
+                            <app-expense-tag-editor label="" [companyId]="companyId()" [expense]="e" />
                         </td>
-                        <td>
-                            <button type="button" class="secondary small-btn" (click)="deleteExpense(e)">
+                        <td class="actions-cell">
+                            <button type="button" class="danger small-btn" (click)="deleteExpense(e)">
                                 Delete
                             </button>
                         </td>
@@ -149,8 +158,8 @@
 
                 <tfoot>
                     <tr>
-                        <td colspan="6" class="right strong">Total</td>
-                        <td class="right strong">
+                        <td colspan="4" class="total-label">Monthly total</td>
+                        <td class="amount-cell total-amount">
                             {{ formatCurrency(monthlyTotal()) }}
                         </td>
                         <td></td>

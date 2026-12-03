@@ -13,7 +13,7 @@ import { effectiveFinanceTagKeys } from '../../utils/finance-tag-filter';
   standalone: true,
   imports: [FinanceTagPickerComponent],
   template: `
-    <app-finance-tag-picker label="Tags" [value]="draftTags()" (valueChange)="saveTags($event)" />
+    <app-finance-tag-picker [label]="label()" [value]="draftTags()" (valueChange)="saveTags($event)" />
     @if (saving()) { <small class="save-state">Saving tags…</small> }
     @if (error()) { <small class="save-state error" role="alert">{{ error() }}</small> }
   `,
@@ -28,6 +28,7 @@ export class ExpenseTagEditorComponent {
   private readonly tagOptionsService = inject(TagOptionsService);
 
   companyId = input('');
+  label = input('Tags');
   expense = input<Expense | null>(null);
   draftTags = signal<FinanceTag[]>([]);
   saving = signal(false);

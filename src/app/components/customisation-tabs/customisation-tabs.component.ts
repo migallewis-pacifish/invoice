@@ -9,6 +9,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     <nav class="customisation-tabs" aria-label="Customisation sections">
       <a routerLink="/templates" routerLinkActive="active">Templates</a>
       <a routerLink="/projects" routerLinkActive="active">Projects</a>
+      <a routerLink="/suppliers" routerLinkActive="active">Suppliers</a>
       <a routerLink="/custom-tags" routerLinkActive="active">Custom Tags</a>
     </nav>
   `,
