@@ -26,7 +26,7 @@ describe('EmailIntegrationService', () => {
     expect(service.providerLabel('gmail')).toBe('Google Workspace Gmail');
     expect(service.providerLabel('microsoft_exchange')).toBe('Microsoft 365 Exchange');
     expect(service.providerLabel('company_sendgrid')).toBe('Company SendGrid');
-    expect(service.providerLabel('nexus_fallback')).toBe('Nexus managed fallback');
+    expect(service.providerLabel('nexus_fallback')).toBe('Resend (default)');
     expect(service.providerLabel(undefined)).toBe('Not selected');
   });
 

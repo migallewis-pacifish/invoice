@@ -3,17 +3,20 @@ const { defineSecret } = require('firebase-functions/params');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const admin = require('firebase-admin');
 const { randomUUID, createHash } = require('crypto');
-const { createGmailProvider } = require('./email/providers/gmail');
-const { createMicrosoftProvider } = require('./email/providers/microsoft');
-const { dispatchEmail, resolveRoute } = require('./email/dispatcher');
-const { createSendCoordinator, recordIdFor, sanitizedError } = require('./email/send-coordinator');
-const { verifySendGridSignature, normalizeSendGridEvent, eventUpdate, suppressionBlockReason } = require('./email/email-status');
+const {
+  createGmailProvider, createMicrosoftProvider, createResendProvider,
+  dispatchEmail, resolveRoute, createSendCoordinator, recordIdFor,
+  verifySendGridSignature, normalizeSendGridEvent, eventUpdate, suppressionBlockReason,
+} = require('./email');
 
 admin.initializeApp();
+Object.assign(exports, require('./payfast/payfast').makeExports(admin));
 
 const sendGridApiKey = defineSecret('SENDGRID_API_KEY');
 const sendGridFromEmail = defineSecret('SENDGRID_FROM_EMAIL');
 const sendGridEventWebhookPublicKey = defineSecret('SENDGRID_EVENT_WEBHOOK_PUBLIC_KEY');
+const resendApiKey = defineSecret('RESEND_API_KEY');
+const resendFromEmail = defineSecret('RESEND_FROM_EMAIL');
 // JSON object keyed by company ID. This administrator-managed Secret Manager
 // value is the only supported location for company SendGrid API keys.
 const companySendGridCredentials = defineSecret('COMPANY_SENDGRID_CREDENTIALS');
@@ -43,6 +46,13 @@ function microsoftEmailProvider() {
     db: admin.firestore(), clientId: () => microsoftEmailClientId.value(),
     clientSecret: () => microsoftEmailClientSecret.value(), redirectUri: () => microsoftEmailRedirectUri.value(),
     allowedTenants: () => microsoftEmailAllowedTenants.value(),
+  });
+}
+
+function resendProvider() {
+  return createResendProvider({
+    apiKey: () => resendApiKey.value(),
+    fromEmail: () => resendFromEmail.value(),
   });
 }
 
@@ -318,25 +328,11 @@ async function sendWithCompanySendGrid(message, integrations) {
 }
 
 async function sendWithNexusFallback(message) {
-  const configuredFrom = String(sendGridFromEmail.value() || '').trim().toLowerCase();
-  const nexusDomain = String(process.env.NEXUS_SENDGRID_DOMAIN || '').trim().toLowerCase();
-  if (!nexusDomain || configuredFrom.split('@')[1] !== nexusDomain) {
-    throw new HttpsError('failed-precondition', 'The Nexus sender must use the administrator-approved Nexus domain.');
-  }
-  return sendWithSendGrid(
-    message,
-    { apiKey: sendGridApiKey.value(), fromEmail: sendGridFromEmail.value() },
-    message.sender.metadata,
-    {
-      replyTo: message.sender.replyToEmail,
-      fromName: message.sender.companyName,
-      fromNameValidated: true,
-    }
-  );
+  return resendProvider().send(message);
 }
 
 function nexusEnabled() {
-  return process.env.NEXUS_EMAIL_ENABLED === 'true';
+  return resendProvider().configured(EMAIL_PATTERN);
 }
 
 function nexusLimits() {
@@ -351,7 +347,7 @@ function recipientHash(email) {
 }
 
 async function reserveNexusCapacity(companyId, recipient) {
-  if (!nexusEnabled()) throw new HttpsError('failed-precondition', 'Nexus managed email is disabled by an administrator.');
+  if (!nexusEnabled()) throw new HttpsError('failed-precondition', 'Resend email is not configured.');
   const db = admin.firestore();
   const suppression = await db.doc(`companies/${companyId}/emailSuppressions/${recipientHash(recipient)}`).get();
   if (suppression.exists && suppression.get('active') !== false) {
@@ -367,8 +363,8 @@ async function reserveNexusCapacity(companyId, recipient) {
     const [dailySnap, hourlySnap] = await Promise.all([transaction.get(dailyRef), transaction.get(hourlyRef)]);
     const dailyCount = Number(dailySnap.get('count') || 0);
     const hourlyCount = Number(hourlySnap.get('count') || 0);
-    if (dailyCount >= limits.daily) throw new HttpsError('resource-exhausted', 'The company daily Nexus email quota has been reached.');
-    if (hourlyCount >= limits.hourly) throw new HttpsError('resource-exhausted', 'The company Nexus email rate limit has been reached.');
+    if (dailyCount >= limits.daily) throw new HttpsError('resource-exhausted', 'The company daily email quota has been reached.');
+    if (hourlyCount >= limits.hourly) throw new HttpsError('resource-exhausted', 'The company email rate limit has been reached.');
     transaction.set(dailyRef, { count: dailyCount + 1, period: 'day', updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
     transaction.set(hourlyRef, { count: hourlyCount + 1, period: 'hour', updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
   });
@@ -412,15 +408,18 @@ async function companyEmailIntegrations(companyId) {
   const preferenceData = preferences.exists ? preferences.data() : {};
   const statusData = status.exists ? status.data() : {};
   return {
+    defaultProvider: 'nexus_fallback',
+    onboardingCompleted: true,
+    nexusFallback: { mode: 'nexus_managed_fallback', enabled: true },
     ...preferenceData,
     ...statusData,
-    nexusFallback: { ...statusData.nexusFallback, ...preferenceData.nexusFallback },
+    nexusFallback: { mode: 'nexus_managed_fallback', enabled: true, ...statusData.nexusFallback, ...preferenceData.nexusFallback },
   };
 }
 
 const microsoftEmailSecrets = [microsoftEmailClientId, microsoftEmailClientSecret, microsoftEmailRedirectUri, microsoftEmailAllowedTenants];
 
-exports.sendDocumentEmail = onCall({ secrets: [sendGridApiKey, sendGridFromEmail, companySendGridCredentials, gmailClientId, gmailClientSecret, gmailRedirectUri, ...microsoftEmailSecrets] }, async request => {
+exports.sendDocumentEmail = onCall({ secrets: [resendApiKey, resendFromEmail, companySendGridCredentials, gmailClientId, gmailClientSecret, gmailRedirectUri, ...microsoftEmailSecrets] }, async request => {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in is required to send email.');
   const data = request.data || {};
   const errors = validatePayload(data);
@@ -432,17 +431,17 @@ exports.sendDocumentEmail = onCall({ secrets: [sendGridApiKey, sendGridFromEmail
   if (integrations.onboardingCompleted !== true) {
     throw new HttpsError('failed-precondition', 'Choose and save an email provider in company settings before sending.');
   }
-  const nexusConfigured = nexusEnabled() && !!sendGridApiKey.value() && !!sendGridFromEmail.value();
+  const nexusConfigured = nexusEnabled();
   const configuration = { gmail: gmailProvider().configured(), microsoftExchange: microsoftEmailProvider().configured(), nexusFallback: nexusConfigured };
   const route = resolveRoute(data.provider, integrations, configuration);
   const suppression = await admin.firestore().doc(`companies/${data.companyId}/emailSuppressions/${recipientHash(data.recipient)}`).get();
   const suppressionReason = suppressionBlockReason(suppression.exists ? suppression.data() : null);
   if (suppressionReason) throw new HttpsError('failed-precondition', suppressionReason);
-  const replyToEmail = String(integrations.nexusFallback?.replyToEmail || '').trim().toLowerCase();
+  const replyToEmail = String(integrations.nexusFallback?.replyToEmail || company.email || '').trim().toLowerCase();
   if (route.provider === 'nexus_fallback') {
-    if (!EMAIL_PATTERN.test(replyToEmail)) throw new HttpsError('failed-precondition', 'A valid company Reply-To address is required for Nexus managed email.');
+    if (!EMAIL_PATTERN.test(replyToEmail)) throw new HttpsError('failed-precondition', 'A valid company Reply-To address is required for Resend.');
     if (replyToEmail !== String(company.email || '').trim().toLowerCase()) {
-      throw new HttpsError('failed-precondition', 'The Nexus Reply-To address must match the validated company email.');
+      throw new HttpsError('failed-precondition', 'The Resend Reply-To address must match the validated company email.');
     }
     await reserveNexusCapacity(data.companyId, data.recipient);
   }
@@ -464,7 +463,7 @@ exports.sendDocumentEmail = onCall({ secrets: [sendGridApiKey, sendGridFromEmail
     data: { ...data, cc: normalizeEmailList(data.cc), bcc: normalizeEmailList(data.bcc), recipientHash: recipientHash(data.recipient) },
     document, uid: request.auth.uid, route,
     effectiveFrom: route.provider === 'nexus_fallback'
-      ? sendGridFromEmail.value()
+      ? resendFromEmail.value()
       : (integrations.selectedSender?.email || company.email || undefined),
     dispatch: () => dispatchEmail({
       requestedProvider: data.provider, integrations, message, configuration,
@@ -495,10 +494,10 @@ exports.verifyCompanySendGrid = onCall({ secrets: [companySendGridCredentials] }
 
 const gmailSecrets = [gmailClientId, gmailClientSecret, gmailRedirectUri];
 
-exports.getEmailProviderConfiguration = onCall({ secrets: [...gmailSecrets, ...microsoftEmailSecrets, sendGridApiKey, sendGridFromEmail] }, async request => {
+exports.getEmailProviderConfiguration = onCall({ secrets: [...gmailSecrets, ...microsoftEmailSecrets, resendApiKey, resendFromEmail] }, async request => {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in is required.');
-  const nexusFallback = nexusEnabled() && !!sendGridApiKey.value() && !!sendGridFromEmail.value();
-  return { gmail: gmailProvider().configured(), microsoftExchange: microsoftEmailProvider().configured(), nexusFallback, nexusFromEmail: nexusFallback ? sendGridFromEmail.value() : undefined, microsoftTenantPolicy: microsoftEmailProvider().tenantPolicy().mode };
+  const nexusFallback = nexusEnabled();
+  return { gmail: gmailProvider().configured(), microsoftExchange: microsoftEmailProvider().configured(), nexusFallback, nexusFromEmail: nexusFallback ? resendFromEmail.value() : undefined, microsoftTenantPolicy: microsoftEmailProvider().tenantPolicy().mode };
 });
 
 // Configure SendGrid Event Webhook with Twilio SendGrid signed-event verification.
@@ -650,7 +649,7 @@ function toDate(value) {
 
 const REMINDER_MAX_ATTEMPTS = 5;
 const REMINDER_LEASE_MS = 10 * 60 * 1000;
-const EMAIL_PROVIDER_SECRETS = [sendGridApiKey, sendGridFromEmail, companySendGridCredentials, gmailClientId, gmailClientSecret, gmailRedirectUri, ...microsoftEmailSecrets];
+const EMAIL_PROVIDER_SECRETS = [resendApiKey, resendFromEmail, companySendGridCredentials, gmailClientId, gmailClientSecret, gmailRedirectUri, ...microsoftEmailSecrets];
 
 function cadenceDate(date) {
   return date.toISOString().slice(0, 10);
@@ -797,10 +796,10 @@ async function processReminderJob(job, ref, { db = admin.firestore(), dispatch =
   try {
     const { data, document, company } = await buildReminderMessage(job, db);
     const integrations = await companyEmailIntegrations(data.companyId);
-    const configuration = { gmail: gmailProvider().configured(), microsoftExchange: microsoftEmailProvider().configured(), nexusFallback: nexusEnabled() && !!sendGridApiKey.value() && !!sendGridFromEmail.value() };
+    const configuration = { gmail: gmailProvider().configured(), microsoftExchange: microsoftEmailProvider().configured(), nexusFallback: nexusEnabled() };
     const route = resolveRoute(undefined, integrations, configuration);
     const attachment = await resolveEmailAttachment(data, document);
-    const replyToEmail = String(integrations.nexusFallback?.replyToEmail || '').trim().toLowerCase();
+    const replyToEmail = String(integrations.nexusFallback?.replyToEmail || company.email || '').trim().toLowerCase();
     if (route.provider === 'nexus_fallback') await reserveNexusCapacity(data.companyId, data.recipient);
     const message = { to: [data.recipient], cc: [], bcc: [], subject: data.subject, text: data.messageBody, attachments: [attachment], sender: { ...integrations.selectedSender, companyName: company.name, replyToEmail, companyId: data.companyId, metadata: { companyId: data.companyId, clientId: data.clientId, documentType: 'invoice', documentId: data.documentId, storagePath: data.attachment.storagePath, reminderQueueId: job.id } } };
     const result = await dispatch({ integrations, message, configuration, adapters: { gmail: sendWithGmail, microsoft_exchange: sendWithMicrosoftGraph, company_sendgrid: sendWithCompanySendGrid, nexus_fallback: sendWithNexusFallback } });

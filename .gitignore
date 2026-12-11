@@ -43,6 +43,8 @@ Thumbs.db
 
 # functions
 /functions/node_modules
+/functions/.env*
+!/functions/.env.example
 
 # service accounts 
 /scripts/service-account.json

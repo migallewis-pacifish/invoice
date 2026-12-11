@@ -1,5 +1,12 @@
 <section class="subscription-root">
 
+@if (processing()) {
+  <p role="status">Opening secure PayFast checkout…</p>
+}
+@if (paymentError()) {
+  <p role="alert">{{ paymentError() }}</p>
+}
+
 <lib-membership-plans
         [plans]="plans()"
         layout="auto"

@@ -92,11 +92,11 @@ export class EmailIntegrationService {
       ...DEFAULT_EMAIL_SETTINGS,
       ...settings,
       defaultProvider,
-      onboardingCompleted: settings?.onboardingCompleted ?? !!settings?.defaultProvider,
+      onboardingCompleted: settings?.onboardingCompleted ?? true,
       gmail: { connected: false, ...settings?.gmail },
       microsoftExchange: { connected: false, ...settings?.microsoftExchange },
       sendgrid: { mode: 'company_owned_sendgrid', connected: false, apiKeyConfigured: false, ...settings?.sendgrid },
-      nexusFallback: { mode: 'nexus_managed_fallback', enabled: false, configured: false, ...settings?.nexusFallback },
+      nexusFallback: { mode: 'nexus_managed_fallback', enabled: true, configured: false, ...settings?.nexusFallback },
     };
   }
 }
