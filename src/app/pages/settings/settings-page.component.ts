@@ -84,7 +84,7 @@ export class SettingsPageComponent {
   });
   readonly emailForm = this.fb.nonNullable.group({
     defaultProvider: ['' as EmailProvider], gmailAccountEmail: [''], exchangeAccountEmail: [''],
-    exchangeTenantId: [''], sendgridFromEmail: [''], sendgridFromName: [''], nexusFallbackEnabled: [false],
+    exchangeTenantId: [''], sendgridFromEmail: [''], sendgridFromName: [''], nexusFallbackEnabled: [true],
     nexusReplyToEmail: ['', Validators.email]
   });
 
@@ -221,7 +221,7 @@ export class SettingsPageComponent {
     }
     if (value.nexusFallbackEnabled && this.emailForm.controls.nexusReplyToEmail.invalid) {
       this.emailForm.controls.nexusReplyToEmail.markAsTouched();
-      this.message.set('Enter a valid Reply-To address before enabling Nexus email.');
+      this.message.set('Enter a valid Reply-To address before enabling Resend.');
       return;
     }
     this.savingEmail.set(true);

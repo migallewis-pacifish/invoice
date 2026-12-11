@@ -45,7 +45,8 @@ export const routes: Routes = [
   },
   {
     path: 'membership',
-    component: MembershipPlanComponent
+    component: MembershipPlanComponent,
+    canActivate: companyRoutes
   },
   { path: '**', redirectTo: '' }
 ];

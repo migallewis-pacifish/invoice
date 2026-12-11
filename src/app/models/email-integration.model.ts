@@ -31,7 +31,7 @@ export interface CompanyOwnedSendGridProvider extends ProviderConnectionSettings
   fromNameValidated?: boolean;
 }
 
-/** Nexus always sends with the platform credential and Nexus sending domain. */
+/** Resend uses the platform credential and a verified platform sending domain. */
 export interface NexusManagedFallbackProvider {
   mode: 'nexus_managed_fallback';
   enabled: boolean;
@@ -69,14 +69,14 @@ export const EMAIL_PROVIDER_LABELS: Record<EmailProvider, string> = {
   gmail: 'Google Workspace Gmail',
   microsoft_exchange: 'Microsoft 365 Exchange',
   company_sendgrid: 'Company SendGrid',
-  nexus_fallback: 'Nexus managed fallback',
+  nexus_fallback: 'Resend (default)',
 };
 
 export const DEFAULT_EMAIL_SETTINGS: Omit<CompanyEmailSettings, 'companyId'> = {
   defaultProvider: 'nexus_fallback',
-  onboardingCompleted: false,
+  onboardingCompleted: true,
   gmail: { connected: false },
   microsoftExchange: { connected: false },
   sendgrid: { mode: 'company_owned_sendgrid', connected: false, apiKeyConfigured: false },
-  nexusFallback: { mode: 'nexus_managed_fallback', enabled: false, configured: false },
+  nexusFallback: { mode: 'nexus_managed_fallback', enabled: true, configured: false },
 };

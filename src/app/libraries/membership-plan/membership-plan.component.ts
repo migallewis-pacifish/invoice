@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, signal, ViewChild } from '@angular/core';
 import { MembershipPlansComponent, MembershipPlan } from '@faithlee/membership';
+import { MembershipPaymentService } from '../../services/membership-payment.service';
 
 
 @Component({
@@ -11,8 +11,11 @@ import { MembershipPlansComponent, MembershipPlan } from '@faithlee/membership';
   styleUrl: './membership-plan.component.scss'
 })
 export class MembershipPlanComponent {
+  @ViewChild(MembershipPlansComponent) membershipPlans?: MembershipPlansComponent;
+  readonly processing = signal(false);
+  readonly paymentError = signal('');
 
-constructor(private router: Router) {}
+  constructor(private readonly payments: MembershipPaymentService) {}
 
   plans = signal<MembershipPlan[]>([
     {
@@ -78,8 +81,16 @@ constructor(private router: Router) {}
     },
   ]);
 
-  onPlanSelected(plan: MembershipPlan) {
-    this.router.navigate(['/dashboard']);
+  async onPlanSelected(plan: MembershipPlan): Promise<void> {
+    if (this.processing()) return;
+    this.processing.set(true);
+    this.paymentError.set('');
+    try {
+      await this.payments.checkout(plan.id, this.membershipPlans?.currentCycle() || 'monthly');
+    } catch (error) {
+      this.paymentError.set(error instanceof Error ? error.message : 'Unable to start PayFast checkout. Please try again.');
+      this.processing.set(false);
+    }
   }
 
 }

@@ -5,7 +5,7 @@
     <p>Projects provide a consistent business grouping, while tags add flexible detail. Used together, they make records easier to find, compare, and report on.</p>
   </header>
 
-  <nav class="help-nav" aria-label="Help topics"><a href="#tags">Tags</a><a href="#projects">Projects</a><a href="#together">Using them together</a></nav>
+  <nav class="help-nav" aria-label="Help topics"><a href="#tags">Tags</a><a href="#projects">Projects</a><a href="#together">Using them together</a><a href="#next-steps">Next Steps</a></nav>
 
   <section id="tags" class="guide-card">
     <header><span class="guide-icon" aria-hidden="true">🏷️</span><div><p class="eyebrow">Flexible labels</p><h2>Tags</h2></div></header>
@@ -30,5 +30,14 @@
   <section id="together" class="comparison-card">
     <div><p class="eyebrow">Example workflow</p><h2>Using Projects and Tags together</h2><p>For an expense related to a website redesign, assign the <strong>Website redesign</strong> project, then add tags such as <strong>Software</strong>, <strong>VAT claimable</strong>, and <strong>Needs review</strong>. The project answers “which body of work?”, while the tags answer “what kind of record is this?”</p></div>
     <a class="primary" routerLink="/projects">Open Business Library</a>
+  </section>
+
+  <section id="next-steps" class="next-steps-card">
+    <header><div><p class="eyebrow">Product checklist</p><h2>Next Steps</h2><p>Use this checklist to track improvements worth reviewing as the workspace grows.</p></div><div class="progress-summary"><strong>{{ completedCount() }}/{{ totalSteps }}</strong><span>completed</span></div></header>
+    <div class="progress-track" role="progressbar" [attr.aria-valuenow]="completionPercent()" aria-valuemin="0" aria-valuemax="100" aria-label="Next steps completion"><span [style.width.%]="completionPercent()"></span></div>
+    <div class="checklist-grid">
+      <section class="checklist-group" *ngFor="let group of nextStepGroups"><h3>{{ group.title }}</h3><label *ngFor="let item of group.items" [class.completed]="isCompleted(item.id)"><input type="checkbox" [checked]="isCompleted(item.id)" (change)="toggleStep(item.id, $any($event.target).checked)"><span>{{ item.label }}</span></label></section>
+    </div>
+    <footer><small>Progress is saved in this browser.</small><button class="secondary small" type="button" [disabled]="completedCount() === 0" (click)="resetChecklist()">Reset checklist</button></footer>
   </section>
 </app-workspace-shell>
