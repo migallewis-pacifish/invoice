@@ -685,6 +685,12 @@ function retryableReminderError(error) {
   return ['internal', 'unavailable', 'resource-exhausted', 'deadline-exceeded', 'aborted', 'unknown'].includes(code);
 }
 
+function sanitizedError(error) {
+  const code = String(error?.code || 'unknown').replace(/^functions\//, '') || 'unknown';
+  const message = String(error?.message || 'Unknown reminder delivery error.');
+  return { code, message };
+}
+
 function reminderFailureUpdate(error, attempt, now = new Date()) {
   const retryable = retryableReminderError(error) && attempt < REMINDER_MAX_ATTEMPTS;
   const delayMs = Math.min(6 * 60 * 60 * 1000, 30 * 1000 * (2 ** Math.max(0, attempt - 1)));
@@ -697,7 +703,7 @@ function reminderFailureUpdate(error, attempt, now = new Date()) {
 }
 
 async function enqueueOverdueReminders({ db, now = new Date(), FieldValue = admin.firestore.FieldValue }) {
-  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const today = new Date(now); today.setUTCHours(0, 0, 0, 0);
   const companies = await db.collection('companies').get();
   let queued = 0;
   for (const companyDoc of companies.docs) {
